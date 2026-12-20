@@ -1,0 +1,3 @@
+[submodule "idma"]
+	path = idma
+	url = https://github.com/pulp-platform/iDMA.git
