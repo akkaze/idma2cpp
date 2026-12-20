@@ -65,3 +65,10 @@ add_vtb(tb_transfer_id_gen transfer_id_gen_wrap
         SOURCES
           ${WRAP_DIR}/transfer_id_gen_wrap.sv
           ${IDMA_DIR}/src/frontend/idma_transfer_id_gen.sv)
+
+# ③ 纯组合：页边界拆分，LAT=0
+add_vtb(tb_legalizer_page_splitter legalizer_page_splitter_wrap
+        tb/tb_legalizer_page_splitter.cpp
+        SOURCES
+          ${WRAP_DIR}/legalizer_page_splitter_wrap.sv
+          ${IDMA_DIR}/src/backend/idma_legalizer_page_splitter.sv)

@@ -24,4 +24,5 @@ nav:
   - 模块改造记录:
       - 步骤 1 · legalizer_pow2_splitter（纯组合）: modules/legalizer_pow2_splitter.md
       - 步骤 2 · transfer_id_gen（计数器）: modules/transfer_id_gen.md
+      - 步骤 3 · legalizer_page_splitter（纯组合）: modules/legalizer_page_splitter.md
   - 对拍结果汇总: verification.md

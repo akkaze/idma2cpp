@@ -16,6 +16,7 @@
 |---|---|---|---|
 | `idma_legalizer_pow2_splitter` | 纯组合 | 0 | PASS |
 | `idma_transfer_id_gen` | 计数器 | 1 | PASS |
+| `idma_legalizer_page_splitter` | 纯组合 | 0 | PASS |
 
 iDMA 共 48 个 RTL 源文件，按“叶子优先、从内往外”继续推进；完整路线见
 [docs/index.md](docs/index.md)。

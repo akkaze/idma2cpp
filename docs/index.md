@@ -10,12 +10,13 @@ iDMA 以 git submodule 的形式放在 `idma/`，**黄金 RTL 不改动**；
 ## 当前进度
 
 已固定上游 `iDMA v0.7.4`（`a6b1d66`）。iDMA 共有 48 个 RTL 源文件，
-按“叶子优先、从内往外”推进；当前完成 2 个无外部依赖的叶子：
+按“叶子优先、从内往外”推进；当前完成 3 个无外部依赖的叶子：
 
 | 模块 | 类型 | latency | 状态 |
 |---|---|---|---|
 | `idma_legalizer_pow2_splitter` | 纯组合 | 0 | PASS |
 | `idma_transfer_id_gen` | 计数器 | 1 | PASS |
+| `idma_legalizer_page_splitter` | 纯组合 | 0 | PASS |
 
 ## iDMA 架构与改造边界
 
@@ -48,7 +49,7 @@ me: Midend {
 be: Backend {
   style.fill: "#dae8fc"
   style.stroke: "#6c8ebf"
-  leaf: "legalizer_pow2_splitter\n✓ 已完成 · LAT=0" {
+  leaf: "legalizer 系列\n✓ pow2/page · LAT=0" {
     style.fill: "#d5e8d4"
     style.stroke: "#82b366"
   }
@@ -76,9 +77,11 @@ idma2cpp/
 ├── cpp_model/               # 纯 C++ 模型（小写蛇形）
 │   ├── bit_util.h
 │   ├── legalizer_pow2_splitter_cpp.h
+│   ├── legalizer_page_splitter_cpp.h
 │   └── transfer_id_gen_cpp.h
 ├── tb/                      # Verilator 对拍
 │   ├── tb_legalizer_pow2_splitter.cpp
+│   ├── tb_legalizer_page_splitter.cpp
 │   └── tb_transfer_id_gen.cpp
 ├── verif/
 │   ├── common/              # ClockDriver / ManualDriver / Monitor / Scoreboard
@@ -99,13 +102,14 @@ ctest --test-dir build --output-on-failure
 ```
 
 ```text
-100% tests passed, 0 tests failed out of 2
+100% tests passed, 0 tests failed out of 3
 ```
 
 ## 改造路线
 
-1. **已完成**：`legalizer_pow2_splitter`（组合）、`transfer_id_gen`（计数器）。
-2. **下一步（backend 叶子）**：`legalizer_page_splitter`、`init_read/write`、
+1. **已完成**：`legalizer_pow2_splitter`、`legalizer_page_splitter`（组合）、
+   `transfer_id_gen`（计数器）。
+2. **下一步（backend 叶子）**：`init_read`、`init_write`、
    `dataflow_element`、`error_handler`。
 3. **协议适配层**：AXI / AXIS / OBI / TileLink 的 read/write 通道。
 4. **Midend**：`rt`、`nd`、`mp_split`、`mp_dist`、`transpose`。
