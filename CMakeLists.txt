@@ -157,11 +157,11 @@ add_vtb(tb_dataflow_element dataflow_element_wrap
 add_vtb(tb_error_handler error_handler_wrap
         tb/tb_error_handler.cpp
         SOURCES ${CC_DIR}/src/cc_pkg.sv
-                ${WRAP_DIR}/error_handler_wrap.sv
-                ${IDMA_DIR}/src/backend/idma_error_handler.sv
-                ${IDMA_DIR}/src/idma_pkg.sv
                 ${AXI_DIR}/src/axi_pkg.sv
+                ${IDMA_DIR}/src/idma_pkg.sv
                 ${CC_DIR}/src/cc_stream_fifo_optimal_wrap.sv
                 ${CC_DIR}/src/cc_stream_fifo.sv
                 ${CC_DIR}/src/cc_fifo.sv
+                ${IDMA_DIR}/src/backend/idma_error_handler.sv
+                ${WRAP_DIR}/error_handler_wrap.sv
         VERILATOR_ARGS ${CC_ARGS} -I${IDMA_INC})
