@@ -1,3 +1,24 @@
 [submodule "idma"]
 	path = idma
 	url = https://github.com/pulp-platform/iDMA.git
+[submodule "deps/common_cells"]
+	path = deps/common_cells
+	url = https://github.com/pulp-platform/common_cells.git
+[submodule "deps/axi"]
+	path = deps/axi
+	url = https://github.com/pulp-platform/axi.git
+[submodule "deps/obi"]
+	path = deps/obi
+	url = https://github.com/pulp-platform/obi.git
+[submodule "deps/apb"]
+	path = deps/apb
+	url = https://github.com/pulp-platform/apb.git
+[submodule "deps/axi_stream"]
+	path = deps/axi_stream
+	url = https://github.com/pulp-platform/axi_stream.git
+[submodule "deps/common_verification"]
+	path = deps/common_verification
+	url = https://github.com/pulp-platform/common_verification.git
+[submodule "cpp_model/deps/common_cells"]
+	path = cpp_model/deps/common_cells
+	url = https://github.com/akkaze/common_cells2cpp.git

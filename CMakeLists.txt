@@ -34,9 +34,9 @@ set(VL_ARGS
 
 enable_testing()
 
-# add_vtb(<name> <top_module> <tb_cpp> SOURCES <sv...>)
+# add_vtb(<name> <top_module> <tb_cpp> SOURCES <sv...> [VERILATOR_ARGS <args...>])
 function(add_vtb NAME TOP TB_SRC)
-  cmake_parse_arguments(V "" "" "SOURCES" ${ARGN})
+  cmake_parse_arguments(V "" "" "SOURCES;VERILATOR_ARGS" ${ARGN})
 
   add_executable(${NAME} ${TB_SRC})
   target_include_directories(${NAME} PRIVATE
@@ -47,10 +47,19 @@ function(add_vtb NAME TOP TB_SRC)
     SOURCES ${V_SOURCES}
     TOP_MODULE ${TOP}
     PREFIX V${TOP}
-    VERILATOR_ARGS ${VL_ARGS}
+    VERILATOR_ARGS ${VL_ARGS} ${V_VERILATOR_ARGS}
   )
   add_test(NAME ${NAME} COMMAND ${NAME})
 endfunction()
+
+# 依赖目录：common_cells / axi / idma include
+set(CC_DIR   ${CMAKE_CURRENT_SOURCE_DIR}/deps/common_cells)
+set(CC_INC   ${CC_DIR}/include)
+set(AXI_DIR  ${CMAKE_CURRENT_SOURCE_DIR}/deps/axi)
+set(IDMA_INC ${IDMA_DIR}/src/include)
+# 生成型 include（compute.svh 由 RDL 模板生成，优先于黄金 submodule 解析）
+set(GEN_INC  ${CMAKE_CURRENT_SOURCE_DIR}/verif/include)
+set(CC_ARGS  -I${GEN_INC} -I${CC_INC})
 
 # ① 纯组合：解码/对齐，LAT=0
 add_vtb(tb_legalizer_pow2_splitter legalizer_pow2_splitter_wrap
@@ -86,3 +95,70 @@ add_vtb(tb_init_write init_write_wrap
         SOURCES
           ${WRAP_DIR}/init_write_wrap.sv
           ${IDMA_DIR}/src/backend/idma_init_write.sv)
+
+# ⑥ common_cells 存储家族（模型仓 common_cells2cpp，事务级，黄金 RTL 对拍）
+add_vtb(tb_cc_fifo cc_fifo_wrap
+        tb/tb_cc_fifo.cpp
+        SOURCES ${WRAP_DIR}/cc_fifo_wrap.sv ${CC_DIR}/src/cc_fifo.sv ${CC_DIR}/src/cc_pkg.sv
+        VERILATOR_ARGS ${CC_ARGS})
+
+add_vtb(tb_cc_stream_fifo cc_stream_fifo_wrap
+        tb/tb_cc_stream_fifo.cpp
+        SOURCES ${WRAP_DIR}/cc_stream_fifo_wrap.sv ${CC_DIR}/src/cc_stream_fifo.sv
+                ${CC_DIR}/src/cc_fifo.sv ${CC_DIR}/src/cc_pkg.sv
+        VERILATOR_ARGS ${CC_ARGS})
+
+add_vtb(tb_cc_passthrough_stream_fifo cc_passthrough_stream_fifo_wrap
+        tb/tb_cc_passthrough_stream_fifo.cpp
+        SOURCES ${WRAP_DIR}/cc_passthrough_stream_fifo_wrap.sv
+                ${CC_DIR}/src/cc_passthrough_stream_fifo.sv
+        VERILATOR_ARGS ${CC_ARGS})
+
+add_vtb(tb_cc_spill_register_flushable cc_spill_register_flushable_wrap
+        tb/tb_cc_spill_register_flushable.cpp
+        SOURCES ${WRAP_DIR}/cc_spill_register_flushable_wrap.sv
+                ${CC_DIR}/src/cc_spill_register_flushable.sv
+        VERILATOR_ARGS ${CC_ARGS})
+
+add_vtb(tb_cc_spill_register cc_spill_register_wrap
+        tb/tb_cc_spill_register.cpp
+        SOURCES ${WRAP_DIR}/cc_spill_register_wrap.sv ${CC_DIR}/src/cc_spill_register.sv
+                ${CC_DIR}/src/cc_spill_register_flushable.sv
+        VERILATOR_ARGS ${CC_ARGS})
+
+add_vtb(tb_cc_stream_fifo_optimal cc_stream_fifo_optimal_d2_wrap
+        tb/tb_cc_stream_fifo_optimal.cpp
+        SOURCES ${WRAP_DIR}/cc_stream_fifo_optimal_d2_wrap.sv
+                ${CC_DIR}/src/cc_stream_fifo_optimal_wrap.sv
+                ${CC_DIR}/src/cc_spill_register_flushable.sv
+                ${CC_DIR}/src/cc_stream_fifo.sv ${CC_DIR}/src/cc_fifo.sv
+                ${CC_DIR}/src/cc_pkg.sv
+        VERILATOR_ARGS ${CC_ARGS})
+
+add_vtb(tb_cc_fall_through_register cc_fall_through_register_wrap
+        tb/tb_cc_fall_through_register.cpp
+        SOURCES ${WRAP_DIR}/cc_fall_through_register_wrap.sv
+                ${CC_DIR}/src/cc_fall_through_register.sv
+                ${CC_DIR}/src/cc_fifo.sv ${CC_DIR}/src/cc_pkg.sv
+        VERILATOR_ARGS ${CC_ARGS})
+
+# ⑦ backend：dataflow_element（字节缓冲，每 lane passthrough FIFO，LAT=1）
+add_vtb(tb_dataflow_element dataflow_element_wrap
+        tb/tb_dataflow_element.cpp
+        SOURCES ${WRAP_DIR}/dataflow_element_wrap.sv
+                ${IDMA_DIR}/src/backend/idma_dataflow_element.sv
+                ${CC_DIR}/src/cc_passthrough_stream_fifo.sv
+        VERILATOR_ARGS ${CC_ARGS})
+
+# ⑧ backend：error_handler（错误响应功能，LAT=0；FSM 恢复归顶层）
+add_vtb(tb_error_handler error_handler_wrap
+        tb/tb_error_handler.cpp
+        SOURCES ${WRAP_DIR}/error_handler_wrap.sv
+                ${IDMA_DIR}/src/backend/idma_error_handler.sv
+                ${IDMA_DIR}/src/idma_pkg.sv
+                ${AXI_DIR}/src/axi_pkg.sv
+                ${CC_DIR}/src/cc_stream_fifo_optimal_wrap.sv
+                ${CC_DIR}/src/cc_stream_fifo.sv
+                ${CC_DIR}/src/cc_fifo.sv
+                ${CC_DIR}/src/cc_pkg.sv
+        VERILATOR_ARGS ${CC_ARGS} -I${IDMA_INC})

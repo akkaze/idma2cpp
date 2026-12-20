@@ -13,9 +13,18 @@
 | ③ | `idma_legalizer_page_splitter` | 纯组合，0 | 12 定向 + 200 随机 = 212 笔 | PASS |
 | ④ | `idma_init_read` | 纯组合，0 | 12 定向 + 300 随机 = 312 笔 | PASS |
 | ⑤ | `idma_init_write` | 纯组合，0 | 12 定向 + 300 随机 = 312 笔 | PASS |
+| 依赖① | `cc_fifo` | 恒等，1 | 稳态流水 300 笔 + 复位态 | PASS |
+| 依赖② | `cc_stream_fifo` | 恒等，1 | 16 定向 + 200 随机 = 216 笔 | PASS |
+| 依赖③ | `cc_passthrough_stream_fifo` | 恒等，1 | 16 定向 + 200 随机 = 216 笔 | PASS |
+| 依赖④ | `cc_spill_register_flushable` | 恒等，1 | 16 定向 + 200 随机 = 216 笔 | PASS |
+| 依赖④' | `cc_spill_register` | 恒等，1 | 16 定向 + 200 随机 = 216 笔 | PASS |
+| 依赖⑤ | `cc_stream_fifo_optimal_wrap`（Depth=2） | 恒等，1 | 16 定向 + 200 随机 = 216 笔 | PASS |
+| 依赖⑥ | `cc_fall_through_register` | 恒等，0 | 16 定向 + 200 随机 = 216 笔 | PASS |
+| ⑥ | `idma_dataflow_element` | 恒等缓冲，1 | 300 笔 + 收尾拍 | PASS |
+| ⑦ | `idma_error_handler` | 组合响应，0 | 14 拍定向场景 | PASS |
 
 ```text
-100% tests passed, 0 tests failed out of 5
+100% tests passed, 0 tests failed out of 14
 ```
 
 ## 模块输出
@@ -26,6 +35,15 @@
 [legalizer_page_splitter] PASS: 212 笔输出全部一致（功能 + latency）
 [init_read] PASS: 312 笔输出全部一致（功能 + latency）
 [init_write] PASS: 312 笔输出全部一致（功能 + latency）
+[cc_fifo] PASS: 300 笔输出全部一致（功能 + latency）
+[cc_stream_fifo] PASS: 216 笔输出全部一致（功能 + latency）
+[cc_passthrough_stream_fifo] PASS: 216 笔输出全部一致（功能 + latency）
+[cc_spill_register_flushable] PASS: 216 笔输出全部一致（功能 + latency）
+[cc_spill_register] PASS: 216 笔输出全部一致（功能 + latency）
+[cc_stream_fifo_optimal_d2] PASS: 216 笔输出全部一致（功能 + latency）
+[cc_fall_through_register] PASS: 216 笔输出全部一致（功能 + latency）
+[dataflow_element] PASS: 300 笔输出全部一致（功能 + latency）
+[error_handler] PASS: 14 笔输出全部一致（功能 + latency）
 ```
 
 ## 覆盖点
@@ -71,6 +89,27 @@
 - 128-bit term 逐 byte 按 mask 复制。
 - 300 笔随机激励。
 
+### common_cells 存储家族（cc_fifo / cc_stream_fifo / cc_passthrough / spill ×2 / optimal / fall_through）
+
+- 事务级契约：恒等映射 + 常数延迟（stream 类 1，fall-through 0）。
+- 稳态无反压流水（out_ready 恒 1）：占用恒为 1，逐笔 resp-issue==LAT。
+- cc_fifo 额外检查复位态（empty/full）与稳态占用；队列占用/反压/clr/flush
+  属握手细节，显式外置给顶层事件仿真器。
+
+### idma_dataflow_element
+
+- 4 lane 全 valid / 全 ready 稳态流水，逐 word resp-issue==1。
+- 逐 byte 恒等映射（lane 0..3 打包成 32-bit word）。
+
+### idma_error_handler
+
+- 正常写响应（last burst + super_last 0/1）。
+- 写错误（BUS_WRITE，burst_addr 取写地址队头）。
+- 读错误（BUS_READ，last 弹出条件）。
+- 同时读写错误：读错误优先级覆盖。
+- eh 恢复编排（错误后一拍 CONTINUE，恢复期 datapath 静默）。
+- 地址队列显式外置（std::deque），队头作为模型输入。
+
 ## 复现
 
 ```bash
@@ -87,10 +126,25 @@ ctest --test-dir build --output-on-failure
 ./build/tb_legalizer_page_splitter
 ./build/tb_init_read
 ./build/tb_init_write
+./build/tb_cc_fifo
+./build/tb_cc_stream_fifo
+./build/tb_cc_passthrough_stream_fifo
+./build/tb_cc_spill_register_flushable
+./build/tb_cc_spill_register
+./build/tb_cc_stream_fifo_optimal
+./build/tb_cc_fall_through_register
+./build/tb_dataflow_element
+./build/tb_error_handler
 ```
 
 ## 说明
 
-iDMA 共有 48 个 RTL 源文件。当前只完成了 5 个无外部依赖的叶子模块；
+iDMA 共有 48 个 RTL 源文件。当前完成了 5 个无外部依赖的叶子模块、
+iDMA 实际例化的 common_cells 存储家族 7 模块（模型仓
+[common_cells2cpp](https://github.com/akkaze/common_cells2cpp)），
+以及依赖它们的 `dataflow_element` 与 `error_handler`；
 其余模块会按 [改造路线](index.md) 继续推进，未完成的模块不会出现在本页的
 PASS 列表中。
+
+事务级建模约定：存储/控制类模块的 C++ 模型为恒等/组合函数 + 常数延迟注解，
+握手、排队、反压细节不做逐拍状态机，由顶层事件仿真器持有队列状态并递推等待拍号。
