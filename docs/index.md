@@ -88,8 +88,12 @@ idma2cpp/
 │   │   ├── legalizer_page_splitter_cpp.h
 │   │   ├── init_read_cpp.h
 │   │   └── init_write_cpp.h
+│   ├── midend/              # 中间端（待改造）
 │   └── frontend/
-│       └── transfer_id_gen_cpp.h
+│       ├── transfer_id_gen_cpp.h
+│       ├── desc64/          # 待改造
+│       ├── inst64/          # 待改造
+│       └── reg/             # 待改造
 ├── tb/                      # Verilator 对拍
 │   ├── tb_legalizer_pow2_splitter.cpp
 │   ├── tb_legalizer_page_splitter.cpp

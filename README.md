@@ -4,7 +4,7 @@
 [rtl2cpp](https://github.com/akkaze/rtl2cpp) 方法改写为纯 C++ latency 模型。
 
 - `idma/`：上游 iDMA，作为 git submodule，保持黄金 RTL 不改动。
-- `cpp_model/`：纯 C++ 模型，按 `idma/src` 的 `common/backend/frontend` 分层；
+- `cpp_model/`：纯 C++ 模型，按 `idma/src` 的 `common/backend/midend/frontend` 分层；
   `int compute(...)` 返回 latency，功能输出走引用。
 - `tb/`：Verilator 对拍，统一 Driver / Monitor / Scoreboard。
 - `verif/common/`：模板化验证组件。
