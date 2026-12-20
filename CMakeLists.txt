@@ -30,6 +30,7 @@ set(VL_ARGS
   -Wno-WIDTHEXPAND
   -Wno-SYNCASYNCNET
   -Wno-PINCONNECTEMPTY
+  -Wno-GENUNNAMED
 )
 
 enable_testing()
@@ -164,4 +165,23 @@ add_vtb(tb_error_handler error_handler_wrap
                 ${CC_DIR}/src/cc_fifo.sv
                 ${IDMA_DIR}/src/backend/idma_error_handler.sv
                 ${WRAP_DIR}/error_handler_wrap.sv
+        VERILATOR_ARGS ${CC_ARGS} -I${IDMA_INC})
+
+# ⑨ midend：nd_midend（ND→1D 分解，流式发射，逐笔延迟注解 = 流式位置）
+add_vtb(tb_nd_midend nd_midend_wrap
+        tb/tb_nd_midend.cpp
+        SOURCES ${CC_DIR}/src/cc_pkg.sv
+                ${AXI_DIR}/src/axi_pkg.sv
+                ${IDMA_DIR}/src/idma_pkg.sv
+                ${CC_DIR}/src/cc_popcount.sv
+                ${IDMA_DIR}/src/midend/idma_nd_midend.sv
+                ${WRAP_DIR}/nd_midend_wrap.sv
+        VERILATOR_ARGS ${CC_ARGS} -I${IDMA_INC})
+
+# ⑩ frontend：desc64_reader（DMA 描述符译码，4 beat 取指数据流，LAT=0）
+add_vtb(tb_desc64_reader desc64_reader_wrap
+        tb/tb_desc64_reader.cpp
+        SOURCES ${IDMA_DIR}/src/frontend/desc64/idma_desc64_reader.sv
+                ${IDMA_DIR}/src/frontend/desc64/idma_desc64_reshaper.sv
+                ${WRAP_DIR}/desc64_reader_wrap.sv
         VERILATOR_ARGS ${CC_ARGS} -I${IDMA_INC})

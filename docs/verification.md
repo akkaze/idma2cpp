@@ -22,9 +22,11 @@
 | 依赖⑥ | `cc_fall_through_register` | 恒等，0 | 16 定向 + 200 随机 = 216 笔 | PASS |
 | ⑥ | `idma_dataflow_element` | 恒等缓冲，1 | 300 笔 + 收尾拍 | PASS |
 | ⑦ | `idma_error_handler` | 组合响应，0 | 14 拍定向场景 | PASS |
+| ⑧ | `idma_nd_midend`（ND→1D） | 流式发射，逐笔=idx | 5 场景 = 18 burst + 1 错误响应 | PASS |
+| ⑨ | `desc64_reader`（描述符译码） | 组合于末 beat，0 | 5 描述符 × 4 beat | PASS |
 
 ```text
-100% tests passed, 0 tests failed out of 14
+100% tests passed, 0 tests failed out of 16
 ```
 
 ## 模块输出
@@ -44,6 +46,8 @@
 [cc_fall_through_register] PASS: 216 笔输出全部一致（功能 + latency）
 [dataflow_element] PASS: 300 笔输出全部一致（功能 + latency）
 [error_handler] PASS: 14 笔输出全部一致（功能 + latency）
+[nd_midend] PASS: 18 burst + 1 错误响应全部一致（功能 + 逐笔延迟）
+[desc64_reader] PASS: 5 描述符译码全部一致（功能 + latency）
 ```
 
 ## 覆盖点

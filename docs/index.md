@@ -23,6 +23,8 @@ iDMA 共有 48 个 RTL 源文件，按"叶子优先、从内往外"推进；iDMA
 | `idma_init_write` | 纯组合 | 0 | PASS |
 | `idma_dataflow_element` | 4-lane 缓冲 | 1 | PASS |
 | `idma_error_handler` | 错误响应（事务级） | 0 | PASS |
+| `idma_nd_midend` | ND→1D 分解（流式） | 逐笔=idx | PASS |
+| `desc64_reader`（前端描述符译码） | 描述符→1D 请求 | 0 | PASS |
 | `cc_fifo` / `cc_stream_fifo` / `cc_passthrough` | 依赖存储 | 1 | PASS |
 | `cc_spill_register(_flushable)` / `cc_stream_fifo_optimal` | 依赖寄存 | 1 | PASS |
 | `cc_fall_through_register` | 依赖直通 | 0 | PASS |
@@ -139,14 +141,16 @@ ctest --test-dir build --output-on-failure
 
 ## 改造路线
 
-1. **已完成（iDMA 7 个）**：`legalizer_pow2_splitter`、`legalizer_page_splitter`、
+1. **已完成（iDMA 9 个）**：`legalizer_pow2_splitter`、`legalizer_page_splitter`、
    `init_read`、`init_write`（组合）、`transfer_id_gen`（计数器）、
-   `dataflow_element`（缓冲）、`error_handler`（错误响应，事务级）。
+   `dataflow_element`（缓冲）、`error_handler`（错误响应，事务级）、
+   `nd_midend`（ND→1D 分解，流式）、`desc64_reader`（前端描述符译码）。
 2. **已完成（依赖仓 common_cells2cpp 7 个）**：`cc_fifo`、`cc_stream_fifo`、
    `cc_passthrough_stream_fifo`、`cc_spill_register(_flushable)`、
    `cc_stream_fifo_optimal_wrap`、`cc_fall_through_register`。
-3. **下一步（backend 叶子）**：`channel_coupler`（依赖已备齐）、
-   `otf_compute` / `otf_transpose` 等计算单元。
+3. **下一步（backend/midend/frontend 补全）**：`channel_coupler`（依赖已备齐）、
+   `otf_compute` / `otf_transpose`、`rt_midend`、desc64 其余环节
+   （`ar_gen_prefetch` 取指流水 / reg 前端，属总线握手层，按需建模）。
 4. **协议适配层**：AXI / AXIS / OBI / TileLink 的 read/write 通道。
 5. **Midend**：`rt`、`nd`、`mp_split`、`mp_dist`、`transpose`
    （依赖 `cc_popcount` / `cc_counter` / `cc_stream_arbiter` / `cc_stream_demux` /

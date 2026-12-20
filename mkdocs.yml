@@ -29,6 +29,8 @@ nav:
       - 步骤 5 · init_write（纯组合）: modules/init_write.md
       - 步骤 6 · dataflow_element（字节缓冲）: modules/dataflow_element.md
       - 步骤 7 · error_handler（错误处理，事务级）: modules/error_handler.md
+      - 步骤 8 · nd_midend（ND→1D 分解）: modules/nd_midend.md
+      - 步骤 9 · desc64 前端（描述符译码）: modules/desc64_reader.md
   - 依赖子仓改造（common_cells2cpp）:
       - 依赖 ① · cc_fifo（存储底座）: modules/cc_fifo.md
       - 依赖 ② · cc_stream_fifo: modules/cc_stream_fifo.md
