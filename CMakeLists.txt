@@ -99,13 +99,15 @@ add_vtb(tb_init_write init_write_wrap
 # ⑥ common_cells 存储家族（模型仓 common_cells2cpp，事务级，黄金 RTL 对拍）
 add_vtb(tb_cc_fifo cc_fifo_wrap
         tb/tb_cc_fifo.cpp
-        SOURCES ${WRAP_DIR}/cc_fifo_wrap.sv ${CC_DIR}/src/cc_fifo.sv ${CC_DIR}/src/cc_pkg.sv
+        SOURCES ${CC_DIR}/src/cc_pkg.sv
+                ${WRAP_DIR}/cc_fifo_wrap.sv ${CC_DIR}/src/cc_fifo.sv
         VERILATOR_ARGS ${CC_ARGS})
 
 add_vtb(tb_cc_stream_fifo cc_stream_fifo_wrap
         tb/tb_cc_stream_fifo.cpp
-        SOURCES ${WRAP_DIR}/cc_stream_fifo_wrap.sv ${CC_DIR}/src/cc_stream_fifo.sv
-                ${CC_DIR}/src/cc_fifo.sv ${CC_DIR}/src/cc_pkg.sv
+        SOURCES ${CC_DIR}/src/cc_pkg.sv
+                ${WRAP_DIR}/cc_stream_fifo_wrap.sv ${CC_DIR}/src/cc_stream_fifo.sv
+                ${CC_DIR}/src/cc_fifo.sv
         VERILATOR_ARGS ${CC_ARGS})
 
 add_vtb(tb_cc_passthrough_stream_fifo cc_passthrough_stream_fifo_wrap
@@ -128,18 +130,19 @@ add_vtb(tb_cc_spill_register cc_spill_register_wrap
 
 add_vtb(tb_cc_stream_fifo_optimal cc_stream_fifo_optimal_d2_wrap
         tb/tb_cc_stream_fifo_optimal.cpp
-        SOURCES ${WRAP_DIR}/cc_stream_fifo_optimal_d2_wrap.sv
+        SOURCES ${CC_DIR}/src/cc_pkg.sv
+                ${WRAP_DIR}/cc_stream_fifo_optimal_d2_wrap.sv
                 ${CC_DIR}/src/cc_stream_fifo_optimal_wrap.sv
                 ${CC_DIR}/src/cc_spill_register_flushable.sv
                 ${CC_DIR}/src/cc_stream_fifo.sv ${CC_DIR}/src/cc_fifo.sv
-                ${CC_DIR}/src/cc_pkg.sv
         VERILATOR_ARGS ${CC_ARGS})
 
 add_vtb(tb_cc_fall_through_register cc_fall_through_register_wrap
         tb/tb_cc_fall_through_register.cpp
-        SOURCES ${WRAP_DIR}/cc_fall_through_register_wrap.sv
+        SOURCES ${CC_DIR}/src/cc_pkg.sv
+                ${WRAP_DIR}/cc_fall_through_register_wrap.sv
                 ${CC_DIR}/src/cc_fall_through_register.sv
-                ${CC_DIR}/src/cc_fifo.sv ${CC_DIR}/src/cc_pkg.sv
+                ${CC_DIR}/src/cc_fifo.sv
         VERILATOR_ARGS ${CC_ARGS})
 
 # ⑦ backend：dataflow_element（字节缓冲，每 lane passthrough FIFO，LAT=1）
@@ -153,12 +156,12 @@ add_vtb(tb_dataflow_element dataflow_element_wrap
 # ⑧ backend：error_handler（错误响应功能，LAT=0；FSM 恢复归顶层）
 add_vtb(tb_error_handler error_handler_wrap
         tb/tb_error_handler.cpp
-        SOURCES ${WRAP_DIR}/error_handler_wrap.sv
+        SOURCES ${CC_DIR}/src/cc_pkg.sv
+                ${WRAP_DIR}/error_handler_wrap.sv
                 ${IDMA_DIR}/src/backend/idma_error_handler.sv
                 ${IDMA_DIR}/src/idma_pkg.sv
                 ${AXI_DIR}/src/axi_pkg.sv
                 ${CC_DIR}/src/cc_stream_fifo_optimal_wrap.sv
                 ${CC_DIR}/src/cc_stream_fifo.sv
                 ${CC_DIR}/src/cc_fifo.sv
-                ${CC_DIR}/src/cc_pkg.sv
         VERILATOR_ARGS ${CC_ARGS} -I${IDMA_INC})
