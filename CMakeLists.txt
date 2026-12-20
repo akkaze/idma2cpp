@@ -31,6 +31,7 @@ set(VL_ARGS
   -Wno-SYNCASYNCNET
   -Wno-PINCONNECTEMPTY
   -Wno-GENUNNAMED
+  -Wno-UNOPTFLAT
 )
 
 enable_testing()
