@@ -25,4 +25,6 @@ nav:
       - 步骤 1 · legalizer_pow2_splitter（纯组合）: modules/legalizer_pow2_splitter.md
       - 步骤 2 · transfer_id_gen（计数器）: modules/transfer_id_gen.md
       - 步骤 3 · legalizer_page_splitter（纯组合）: modules/legalizer_page_splitter.md
+      - 步骤 4 · init_read（纯组合）: modules/init_read.md
+      - 步骤 5 · init_write（纯组合）: modules/init_write.md
   - 对拍结果汇总: verification.md

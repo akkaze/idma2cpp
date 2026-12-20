@@ -10,13 +10,15 @@ iDMA 以 git submodule 的形式放在 `idma/`，**黄金 RTL 不改动**；
 ## 当前进度
 
 已固定上游 `iDMA v0.7.4`（`a6b1d66`）。iDMA 共有 48 个 RTL 源文件，
-按“叶子优先、从内往外”推进；当前完成 3 个无外部依赖的叶子：
+按“叶子优先、从内往外”推进；当前完成 5 个无外部依赖的叶子：
 
 | 模块 | 类型 | latency | 状态 |
 |---|---|---|---|
 | `idma_legalizer_pow2_splitter` | 纯组合 | 0 | PASS |
 | `idma_transfer_id_gen` | 计数器 | 1 | PASS |
 | `idma_legalizer_page_splitter` | 纯组合 | 0 | PASS |
+| `idma_init_read` | 纯组合 | 0 | PASS |
+| `idma_init_write` | 纯组合 | 0 | PASS |
 
 ## iDMA 架构与改造边界
 
@@ -53,7 +55,11 @@ be: Backend {
     style.fill: "#d5e8d4"
     style.stroke: "#82b366"
   }
-  buf: "dataflow_element / error_handler\n待改造" {
+  buf: "init_read / init_write\n✓ 已完成 · LAT=0" {
+    style.fill: "#d5e8d4"
+    style.stroke: "#82b366"
+  }
+  dfe: "dataflow_element / error_handler\n待改造" {
     style.fill: "#f5f5f5"
   }
   proto: "AXI / AXIS / OBI / TileLink\n待改造" {
@@ -78,11 +84,15 @@ idma2cpp/
 │   ├── bit_util.h
 │   ├── legalizer_pow2_splitter_cpp.h
 │   ├── legalizer_page_splitter_cpp.h
-│   └── transfer_id_gen_cpp.h
+│   ├── transfer_id_gen_cpp.h
+│   ├── init_read_cpp.h
+│   └── init_write_cpp.h
 ├── tb/                      # Verilator 对拍
 │   ├── tb_legalizer_pow2_splitter.cpp
 │   ├── tb_legalizer_page_splitter.cpp
-│   └── tb_transfer_id_gen.cpp
+│   ├── tb_transfer_id_gen.cpp
+│   ├── tb_init_read.cpp
+│   └── tb_init_write.cpp
 ├── verif/
 │   ├── common/              # ClockDriver / ManualDriver / Monitor / Scoreboard
 │   └── wrappers/            # 参数化端口展平
@@ -102,15 +112,14 @@ ctest --test-dir build --output-on-failure
 ```
 
 ```text
-100% tests passed, 0 tests failed out of 3
+100% tests passed, 0 tests failed out of 5
 ```
 
 ## 改造路线
 
-1. **已完成**：`legalizer_pow2_splitter`、`legalizer_page_splitter`（组合）、
-   `transfer_id_gen`（计数器）。
-2. **下一步（backend 叶子）**：`init_read`、`init_write`、
-   `dataflow_element`、`error_handler`。
+1. **已完成**：`legalizer_pow2_splitter`、`legalizer_page_splitter`、
+   `init_read`、`init_write`（组合）、`transfer_id_gen`（计数器）。
+2. **下一步（backend 叶子）**：`dataflow_element`、`error_handler`。
 3. **协议适配层**：AXI / AXIS / OBI / TileLink 的 read/write 通道。
 4. **Midend**：`rt`、`nd`、`mp_split`、`mp_dist`、`transpose`。
 5. **Frontend**：`desc64` 系列、生成的 `reg` 前端。

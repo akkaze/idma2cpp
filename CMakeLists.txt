@@ -72,3 +72,17 @@ add_vtb(tb_legalizer_page_splitter legalizer_page_splitter_wrap
         SOURCES
           ${WRAP_DIR}/legalizer_page_splitter_wrap.sv
           ${IDMA_DIR}/src/backend/idma_legalizer_page_splitter.sv)
+
+# ④ 纯组合：INIT 读响应到 buffer，LAT=0
+add_vtb(tb_init_read init_read_wrap
+        tb/tb_init_read.cpp
+        SOURCES
+          ${WRAP_DIR}/init_read_wrap.sv
+          ${IDMA_DIR}/src/backend/idma_init_read.sv)
+
+# ⑤ 纯组合：buffer 到 INIT 写请求，LAT=0
+add_vtb(tb_init_write init_write_wrap
+        tb/tb_init_write.cpp
+        SOURCES
+          ${WRAP_DIR}/init_write_wrap.sv
+          ${IDMA_DIR}/src/backend/idma_init_write.sv)
