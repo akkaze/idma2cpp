@@ -9,7 +9,7 @@
 #include <tuple>
 #include <utility>
 #include <vector>
-#include "transfer_id_gen_cpp.h"
+#include "frontend/transfer_id_gen_cpp.h"
 #include "tb_env.h"
 
 int main(int argc, char** argv) {

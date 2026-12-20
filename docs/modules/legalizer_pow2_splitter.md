@@ -1,7 +1,7 @@
 # 步骤 ① · idma_legalizer_pow2_splitter（纯组合）
 
 > RTL：`idma/src/backend/idma_legalizer_pow2_splitter.sv`
-> C++：`cpp_model/legalizer_pow2_splitter_cpp.h`
+> C++：`cpp_model/backend/legalizer_pow2_splitter_cpp.h`
 
 ## RTL 功能
 

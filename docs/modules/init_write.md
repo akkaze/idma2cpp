@@ -1,7 +1,7 @@
 # 步骤 ⑤ · idma_init_write（纯组合）
 
 > RTL：`idma/src/backend/idma_init_write.sv`
-> C++：`cpp_model/init_write_cpp.h`
+> C++：`cpp_model/backend/init_write_cpp.h`
 
 ## RTL 功能
 

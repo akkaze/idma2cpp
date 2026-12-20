@@ -80,13 +80,16 @@ me -> be: "1D 描述" {
 ```text
 idma2cpp/
 ├── idma/                    # git submodule（黄金 RTL，不改）
-├── cpp_model/               # 纯 C++ 模型（小写蛇形）
-│   ├── bit_util.h
-│   ├── legalizer_pow2_splitter_cpp.h
-│   ├── legalizer_page_splitter_cpp.h
-│   ├── transfer_id_gen_cpp.h
-│   ├── init_read_cpp.h
-│   └── init_write_cpp.h
+├── cpp_model/               # 与 idma/src 同层次
+│   ├── common/
+│   │   └── bit_util.h
+│   ├── backend/
+│   │   ├── legalizer_pow2_splitter_cpp.h
+│   │   ├── legalizer_page_splitter_cpp.h
+│   │   ├── init_read_cpp.h
+│   │   └── init_write_cpp.h
+│   └── frontend/
+│       └── transfer_id_gen_cpp.h
 ├── tb/                      # Verilator 对拍
 │   ├── tb_legalizer_pow2_splitter.cpp
 │   ├── tb_legalizer_page_splitter.cpp

@@ -1,7 +1,7 @@
 # 步骤 ③ · idma_legalizer_page_splitter（纯组合）
 
 > RTL：`idma/src/backend/idma_legalizer_page_splitter.sv`
-> C++：`cpp_model/legalizer_page_splitter_cpp.h`
+> C++：`cpp_model/backend/legalizer_page_splitter_cpp.h`
 
 ## RTL 功能
 

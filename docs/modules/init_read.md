@@ -1,7 +1,7 @@
 # 步骤 ④ · idma_init_read（纯组合）
 
 > RTL：`idma/src/backend/idma_init_read.sv`
-> C++：`cpp_model/init_read_cpp.h`
+> C++：`cpp_model/backend/init_read_cpp.h`
 
 ## RTL 功能
 

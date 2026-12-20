@@ -3,7 +3,7 @@
 // 两个独立计数器：next 在 issue 时递增，completed 在 retire 时递增。
 // 输出是寄存器输出，因此 compute() 返回 1，并把状态推进到下一拍。
 #include <cstdint>
-#include "bit_util.h"
+#include "common/bit_util.h"
 
 namespace idma_model {
 

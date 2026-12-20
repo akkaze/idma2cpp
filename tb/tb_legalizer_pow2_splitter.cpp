@@ -8,7 +8,7 @@
 #include <cstdio>
 #include <tuple>
 #include <vector>
-#include "legalizer_pow2_splitter_cpp.h"
+#include "backend/legalizer_pow2_splitter_cpp.h"
 #include "tb_env.h"
 
 struct Stim {

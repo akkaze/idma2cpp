@@ -6,7 +6,7 @@
 #include <cstdio>
 #include <tuple>
 #include <vector>
-#include "legalizer_page_splitter_cpp.h"
+#include "backend/legalizer_page_splitter_cpp.h"
 #include "tb_env.h"
 
 struct Stim {

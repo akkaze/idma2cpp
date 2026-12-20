@@ -1,7 +1,7 @@
 # 步骤 ② · idma_transfer_id_gen（计数器）
 
 > RTL：`idma/src/frontend/idma_transfer_id_gen.sv`
-> C++：`cpp_model/transfer_id_gen_cpp.h`
+> C++：`cpp_model/frontend/transfer_id_gen_cpp.h`
 
 ## RTL 功能
 
