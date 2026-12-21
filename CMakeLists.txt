@@ -186,3 +186,53 @@ add_vtb(tb_desc64_reader desc64_reader_wrap
                 ${IDMA_DIR}/src/frontend/desc64/idma_desc64_reshaper.sv
                 ${WRAP_DIR}/desc64_reader_wrap.sv
         VERILATOR_ARGS ${CC_ARGS} -I${IDMA_INC})
+
+# ⑪ backend：channel_coupler（AW/W 通道耦合，credit 计数 + AW FIFO，LAT=1）
+add_vtb(tb_channel_coupler channel_coupler_wrap
+        tb/tb_channel_coupler.cpp
+        SOURCES ${CC_DIR}/src/cc_pkg.sv
+                ${AXI_DIR}/src/axi_pkg.sv
+                ${CC_DIR}/src/cc_stream_fifo_optimal_wrap.sv
+                ${CC_DIR}/src/cc_spill_register_flushable.sv
+                ${CC_DIR}/src/cc_stream_fifo.sv ${CC_DIR}/src/cc_fifo.sv
+                ${CC_DIR}/src/cc_fall_through_register.sv
+                ${IDMA_DIR}/src/backend/idma_channel_coupler.sv
+                ${WRAP_DIR}/channel_coupler_wrap.sv
+        VERILATOR_ARGS ${CC_ARGS} -I${AXI_DIR}/include)
+
+# ⑫ backend：otf_transpose（矩阵转置引擎，tile 乒乓，逐笔延迟=流式位置）
+add_vtb(tb_otf_transpose otf_transpose_wrap
+        tb/tb_otf_transpose.cpp
+        SOURCES ${IDMA_DIR}/src/backend/idma_otf_transpose.sv
+                ${WRAP_DIR}/otf_transpose_wrap.sv
+        VERILATOR_ARGS ${CC_ARGS})
+
+# ⑬ backend：otf_compute（计算调度器，转置路径，LAT=NE+1）
+add_vtb(tb_otf_compute otf_compute_wrap
+        tb/tb_otf_compute.cpp
+        SOURCES ${CC_DIR}/src/cc_pkg.sv
+                ${AXI_DIR}/src/axi_pkg.sv
+                ${IDMA_DIR}/src/idma_pkg.sv
+                ${IDMA_DIR}/src/backend/idma_otf_transpose.sv
+                ${IDMA_DIR}/src/backend/idma_otf_compute.sv
+                ${CC_DIR}/src/cc_passthrough_stream_fifo.sv
+                ${WRAP_DIR}/otf_compute_wrap.sv
+        VERILATOR_ARGS ${CC_ARGS} -I${IDMA_INC})
+
+# ⑭ midend：rt_midend（实时事件驱动 ND 请求，cc_counter + RR 仲裁，LAT=2）
+add_vtb(tb_rt_midend rt_midend_wrap
+        tb/tb_rt_midend.cpp
+        SOURCES ${CC_DIR}/src/cc_pkg.sv
+                ${AXI_DIR}/src/axi_pkg.sv
+                ${IDMA_DIR}/src/idma_pkg.sv
+                ${CC_DIR}/src/cc_counter.sv
+                ${CC_DIR}/src/cc_delta_counter.sv
+                ${CC_DIR}/src/cc_lzc.sv
+                ${CC_DIR}/src/cc_stream_arbiter.sv
+                ${CC_DIR}/src/cc_rr_arb_tree.sv
+                ${CC_DIR}/src/cc_stream_fifo.sv
+                ${CC_DIR}/src/cc_fifo.sv
+                ${CC_DIR}/src/cc_stream_demux.sv
+                ${IDMA_DIR}/src/midend/idma_rt_midend.sv
+                ${WRAP_DIR}/rt_midend_wrap.sv
+        VERILATOR_ARGS ${CC_ARGS} -I${IDMA_INC})
