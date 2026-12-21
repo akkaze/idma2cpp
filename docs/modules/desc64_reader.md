@@ -44,10 +44,11 @@ walk_chain(start_addr, mem);                      // 链式遍历（next 到 DES
 
 | 角色 | 组件 | 行为 |
 |---|---|---|
-| Driver | 自定义循环 | 5 个描述符 × 4 beat 背靠背（flags 覆盖 irq/burst/cache/decouple/reduce_len） |
-| Monitor | 自定义循环 | req 握手拍采样 13 字段元组；do_irq/next_addr 在各自 valid 拍锁存核对 |
-| Scoreboard | `Scoreboard` | 元组整体相等 + LAT=0（同拍） |
+| Driver | `MakeDriver` | 5 个描述符 × 4 beat 背靠背（flags 覆盖 irq/burst/cache/decouple/reduce_len） |
+| Monitor | `MakeMonitor` | req 握手拍采样 14 字段元组；do_irq/next_addr 在各自 valid 拍直接核对并计错 |
+| Scoreboard | `Scoreboard` | 元组整体相等（src/dst/next 全 64 位）+ LAT=0（同拍） |
 
 ## 对拍结果
 
-- 5 个描述符全字段译码 + 中间拍锁存核对，**PASS**。
+- 5 个描述符全字段译码 + 中间拍 valid/锁存核对，**PASS**。
+- 元组包含 `dst_reduce_len`，地址高位非零，避免只比较低 32 位造成漏检。

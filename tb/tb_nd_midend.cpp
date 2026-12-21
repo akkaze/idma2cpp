@@ -108,7 +108,9 @@ int main(int argc, char** argv) {
         }
     }
 
-    const int rc = (sb_burst.finish() != 0) ? sb_burst.finish() : sb_rsp.finish();
+    const int burst_rc = sb_burst.finish();
+    const int rsp_rc   = sb_rsp.finish();
+    const int rc = (burst_rc != 0 || rsp_rc != 0) ? 1 : 0;
     delete dut;
     return rc;
 }

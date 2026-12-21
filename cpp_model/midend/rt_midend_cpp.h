@@ -19,6 +19,8 @@ template <int NumEvents = 5, int EventCntWidth = 32, int NumOutstanding = 4,
 class rt_midend_cpp {
 public:
     static_assert(NumDim >= 2, "NumDim has to be >= 2");
+    // 事件溢出当拍组合产生 ND 请求；计数/仲裁状态在边沿推进。
+    static constexpr int LAT = 0;
 
     struct event_config {
         uint32_t event_counts  = 0;
@@ -163,7 +165,7 @@ public:
             counters_[c].compute(cnt_in, cnt_out, st.counters[c]);
         }
 
-        return 0;
+        return LAT;
     }
 
 private:

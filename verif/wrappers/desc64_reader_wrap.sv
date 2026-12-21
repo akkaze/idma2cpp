@@ -23,6 +23,7 @@ module desc64_reader_wrap (
   output logic        req_decouple_aw,
   output logic        req_decouple_rw,
   output logic        req_reduce_len,
+  output logic        req_dst_reduce_len,
   output logic        req_valid,
   output logic [63:0] next_addr,
   output logic        next_valid,
@@ -120,6 +121,7 @@ module desc64_reader_wrap (
   assign req_decouple_aw  = req.opt.beo.decouple_aw;
   assign req_decouple_rw  = req.opt.beo.decouple_rw;
   assign req_reduce_len   = req.opt.beo.src_reduce_len;
+  assign req_dst_reduce_len = req.opt.beo.dst_reduce_len;
   assign req_valid        = req_vld;
   assign next_addr        = nxt_addr;
   assign next_valid       = next_vld;
