@@ -13,13 +13,28 @@
 
 ## 当前进度
 
-| 模块 | RTL | latency | 状态 |
+| 模块 | 类型 | latency | 状态 |
 |---|---|---|---|
 | `idma_legalizer_pow2_splitter` | 纯组合 | 0 | PASS |
-| `idma_transfer_id_gen` | 计数器 | 1 | PASS |
 | `idma_legalizer_page_splitter` | 纯组合 | 0 | PASS |
-| `idma_init_read` | 纯组合 | 0 | PASS |
-| `idma_init_write` | 纯组合 | 0 | PASS |
+| `idma_transfer_id_gen` | 计数器 | 1 | PASS |
+| `idma_init_read` / `idma_init_write` | 纯组合 | 0 | PASS |
+| `idma_dataflow_element` | 4-lane 缓冲 | 1 | PASS |
+| `idma_error_handler` | 错误响应 | 0 | PASS |
+| `idma_nd_midend` | ND→1D 分解 | 逐笔=idx | PASS |
+| `idma_rt_midend` | RT 选择 | 0 | PASS |
+| `desc64_reader` | 描述符译码 | 0 | PASS |
+| `idma_inst64_events` | 事件计数 | 0 | PASS |
+| `idma_channel_coupler` | AW 通道耦合 | 1 | PASS |
+| `idma_otf_transpose` | 转置 | 逐 beat | PASS |
+| `idma_otf_compute` | 转置 / MX | NE+1 / 1 | PASS |
+| `backend_axi` | AXI 读写后端 | 无常数 latency | PASS |
+| `inst64_top` E2E | 前端→ND→backend→AXI | 事件模型 `done_cycle` | PASS |
+| common_cells 存储家族 | FIFO / spill / optimal / fall-through | 0 或 1 | PASS |
+
+当前 `ctest` 为 **24 项**：23 个功能 TB + 1 个 `idma_rtl_rw_axi` lint。
+其中 `cc_stream_fifo` 同时提供稳态 `compute()` 和带队列状态的 `step()`；
+`inst64_top` E2E 覆盖 1D、2D、ND 列表、FIFO 反压与 1-beat 短 burst。
 
 iDMA 共 48 个 RTL 源文件，按“叶子优先、从内往外”继续推进；完整路线见
 [docs/index.md](docs/index.md)。

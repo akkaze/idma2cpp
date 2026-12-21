@@ -24,9 +24,16 @@
 | ⑦ | `idma_error_handler` | 组合响应，0 | 14 拍定向场景 | PASS |
 | ⑧ | `idma_nd_midend`（ND→1D） | 流式发射，逐笔=idx | 5 场景 = 18 burst + 1 错误响应 | PASS |
 | ⑨ | `desc64_reader`（描述符译码） | 组合于末 beat，0 | 5 描述符 × 4 beat | PASS |
+| ⑩ | `idma_channel_coupler` | FIFO + fall-through，1 | 100 笔 | PASS |
+| ⑪ | `idma_otf_transpose` | 流式，逐 beat | 20 笔 | PASS |
+| ⑫ | `idma_otf_compute` | 转置 `NE+1` / MX `1` | 8 笔 | PASS |
+| ⑬ | `idma_rt_midend` | 组合，0 | 12 笔 | PASS |
+| ⑭ | `idma_inst64_events` | 组合，0 | 333 笔 | PASS |
+| ⑮ | `backend_axi` | 无常数 latency | 6 场景 | PASS |
+| ⑯ | `inst64_top` E2E | 事件模型 `done_cycle` | 11 场景 + 队列自检 | PASS |
 
 ```text
-100% tests passed, 0 tests failed out of 16
+100% tests passed, 0 tests failed out of 24
 ```
 
 ## 模块输出
@@ -49,6 +56,13 @@
 [error_handler] PASS: 14 笔输出全部一致（功能 + latency）
 [nd_midend] PASS: 18 burst + 1 错误响应全部一致（功能 + 逐笔延迟）
 [desc64_reader] PASS: 5 描述符译码全部一致（功能 + latency）
+[channel_coupler_aw] PASS: 100 笔输出全部一致（功能 + latency）
+[otf_transpose] PASS: 20 笔输出全部一致（功能 + latency）
+[otf_compute_tp] PASS: 8 笔输出全部一致（功能 + latency）
+[rt_midend_nd] PASS: 12 笔输出全部一致（功能 + latency）
+[inst64_events] PASS: 333 笔输出全部一致（功能 + latency）
+[backend_axi_copy] PASS: 6/6 用例全部一致（功能 + 计数 + 守卫）
+[E2E] PASS: inst64 -> nd -> backend -> AXI 全部用例通过
 ```
 
 ## 覆盖点
@@ -121,6 +135,39 @@
 - eh 恢复编排（错误后一拍 CONTINUE，恢复期 datapath 静默）。
 - 地址队列显式外置（std::deque），队头作为模型输入。
 
+### idma_channel_coupler
+
+- AW 入队、FIFO 释放、fall-through valid 路径。
+- FIFO 满/空、`aw_ready` 反压与复位。
+- 100 笔定向 + 随机。
+
+### idma_otf_transpose / idma_otf_compute
+
+- 2×2、4×4、8×8 等 transpose 尺寸与 lane 宽度。
+- data/strb 同步转置，`NE` 拍流式输出。
+- MX quant/dequant 与 passthrough 分支。
+- 分别 20 笔、8 笔。
+
+### idma_rt_midend
+
+- 12 笔 ND 请求的 RT 选择。
+- 覆盖 choice FIFO 与 ND 请求原样输出。
+- 纯组合，`LAT=0`。
+
+### idma_inst64_events
+
+- AXI AW/AR/R/W/B 的 valid/ready/done/stall 事件。
+- `num_bytes_written` 按 W 通道 `strb` popcount。
+- OBI 读写事件与 `dma_busy`。
+- 16 种 strb 全取值 + 300 笔随机，共 333 笔。
+
+### backend_axi
+
+- 对齐/非对齐 src、dst，以及跨页传输。
+- 1–2 笔 AR/AW burst，读写字节计数。
+- 目标守卫区、源区只读、transfer id。
+- 无常数 latency，按实际 AXI 事务完成拍判定。
+
 ### 端到端：inst64_top（Xdma → ND → backend → AXI）
 
 - DUT 为 `idma_inst64_top`，固定 AXI-only、单通道、32-bit AXI、`NumAxInFlight=2`。
@@ -150,15 +197,17 @@
 | 常量 | 值 | 含义 |
 |---|---|---|
 | `startup_cycles` | `4` | 前端/ND/backend 固定填充拍数；第一笔 beat 之前的工作单元 |
-| `arrival_interval` | `4` | 连续 DMCPY 到达 request FIFO 的间隔，包含 DMSRC/DMDST 与 DMCPY 响应 |
+| `arrival_interval` | `4` / `6` | 4 笔连续 DMCPY 的间隔为 4；ND 列表每笔多 DMSTR/DMREP，间隔为 6 |
 | `stall_period` / `stall_high` | `9` / `3` | 每 9 拍中第 6–8 拍拉低 AXI ready，即反压占 3/9 |
 | `req_fifo_depth` | `3` | frontend request FIFO 深度，模型记录其占用与满时入队阻塞 |
 | `burst_fifo_depth` | `4` | `nd_midend` 分解后的 1D burst 队列深度，模型记录 burst 占用与展开阻塞 |
-| `first_arrival` | 1D=`0`，2D/多笔=`2` | 1D 的 DMSRC/DMDST 在计时前完成；2D 的 DMSTR/DMREP 或多笔的首个 DMSRC/DMDST 占 2 拍 |
+| `first_arrival` | 1D=`0`，2D=`2`，ND 列表=`4` | 1D 的 DMSRC/DMDST 在计时前完成；2D 的 DMSTR/DMREP 占 2 拍；ND 列表首笔 DMCPY 前还有 DMSRC/DMDST |
+| `short_burst_overhead` | 首笔短 burst=`1`，列表中后续=`2` | 1-beat ND burst 的额外边界拍 |
 
 递推关系：
 
-- `work_units = startup_cycles + Σ beats`，其中 `beats = ceil(len_bytes / 4) × reps`。
+- `work_units = startup_cycles + Σ beats + short_burst_overhead`，
+  其中 `beats = ceil(len_bytes / 4) × reps`。
 - 每个非 stall 拍推进一个 `work_unit`；stall 拍不推进。
 - `done_cycle = 最后一笔 beat 完成的下一拍`，对应 AXI 最后 B 响应拍。
 - 实测 TB 的 `cycles` 还包含 `DMSTATI` 轮询，通常比 `b_done` 多 4 拍；对拍使用 `b_done`。
@@ -193,17 +242,26 @@ ctest --test-dir build --output-on-failure
 ./build/tb_cc_fall_through_register
 ./build/tb_dataflow_element
 ./build/tb_error_handler
+./build/tb_nd_midend
+./build/tb_desc64_reader
+./build/tb_inst64_events
+./build/tb_channel_coupler
+./build/tb_otf_transpose
+./build/tb_otf_compute
+./build/tb_rt_midend
+./build/tb_backend_axi
+./build/tb_e2e_inst64
 ```
 
 ## 说明
 
-iDMA 共有 48 个 RTL 源文件。当前完成了 5 个无外部依赖的叶子模块、
-iDMA 实际例化的 common_cells 存储家族 7 模块（模型仓
-[common_cells2cpp](https://github.com/akkaze/common_cells2cpp)），
-以及依赖它们的 `dataflow_element` 与 `error_handler`；
+iDMA 共有 48 个 RTL 源文件。当前完成了 14 个 iDMA 模块、1 个 `inst64_top`
+端到端事件模型，以及 iDMA 实际例化的 common_cells 存储家族 7 模块（模型仓
+[common_cells2cpp](https://github.com/akkaze/common_cells2cpp)）；
 其余模块会按 [改造路线](index.md) 继续推进，未完成的模块不会出现在本页的
 PASS 列表中。
 
 事务级建模约定：除 `cc_stream_fifo` 外，存储/控制类模块的 C++ 模型为恒等/组合
-函数 + 常数延迟注解；`cc_stream_fifo` 额外提供带队列状态的 `step()`，其余握手、
-排队、反压细节由顶层事件仿真器持有队列状态并递推等待拍号。
+函数 + 常数延迟注解；`cc_stream_fifo` 额外提供带队列状态的 `step()`。
+`inst64_top_event_cpp` 复用该队列模型，持有 request/burst FIFO，并与 E2E TB
+逐用例比较 `done_cycle`。
